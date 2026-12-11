@@ -1,11 +1,23 @@
+.DEFAULT_GOAL := help
+.NOTPARALLEL:
+
 # ---------- config ----------
-ROOT      := $(HOME)/workspace/aws_sandbox
+ROOT      := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 TF_DIR    := $(ROOT)
 ANS_DIR   := $(ROOT)/ansible
 ANS_INV   := $(ROOT)/inventory.ini
-ANS_USER  := ubuntu
-ANS_SSH   := $(HOME)/.ssh/sandbox
-ANSFLAGS ?= # for now there isn't any
+ANS_USER  ?= ubuntu
+ANS_SSH   ?= $(HOME)/.ssh/sandbox
+ANSFLAGS  ?=
+
+# ---------- aws ----------
+.PHONY: aws-login aws-check
+aws-login:
+	@aws sso login
+
+aws-check:
+	@echo "Checking AWS authentication..."
+	@aws sts get-caller-identity
 
 # ---------- terraform ----------
 .PHONY: tf-init tf-fmt tf-validate tf-plan tf-apply tf-outputs tf-destroy
@@ -54,15 +66,44 @@ ansible-all:
 	@$(MAKE) helm
 
 # ---------- orchestration ----------
-.PHONY: up nuke
-up:
+.PHONY: up install nuke
+up: aws-check
 	@$(MAKE) tf-init
 	@$(MAKE) tf-fmt
-	@$(MAKE) tf-validate
 	@$(MAKE) tf-apply
 
 install:
 	@$(MAKE) ansible-all
 
-nuke:
+nuke: aws-check
 	@$(MAKE) tf-destroy
+
+# ---------- help ----------
+.PHONY: help
+help:
+	@echo "AWS Sandbox - Available commands:"
+	@echo ""
+	@echo "AWS:"
+	@echo "  make aws-login    Authenticate using AWS SSO"
+	@echo "  make aws-check    Verify AWS authentication"
+	@echo ""
+	@echo "Terraform:"
+	@echo "  make tf-init      Initialize Terraform"
+	@echo "  make tf-fmt       Format Terraform files"
+	@echo "  make tf-validate  Validate Terraform configuration"
+	@echo "  make tf-plan      Preview infrastructure changes"
+	@echo "  make tf-apply     Apply infrastructure changes"
+	@echo "  make tf-outputs   Display Terraform outputs"
+	@echo "  make tf-destroy   Destroy infrastructure"
+	@echo ""
+	@echo "Ansible:"
+	@echo "  make ping         Check SSH connectivity"
+	@echo "  make bootstrap    Install system prerequisites"
+	@echo "  make kubeadm      Configure Kubernetes cluster"
+	@echo "  make helm         Run Helm setup playbook"
+	@echo "  make ansible-all  Run all Ansible playbooks"
+	@echo ""
+	@echo "Orchestration:"
+	@echo "  make up           Provision AWS infrastructure"
+	@echo "  make install      Install Kubernetes and dependencies"
+	@echo "  make nuke         Destroy AWS infrastructure"

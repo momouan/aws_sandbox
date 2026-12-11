@@ -1,0 +1,81 @@
+# ==============================
+# Terraform
+# ==============================
+
+**/.terraform/*
+
+# State files
+*.tfstate
+*.tfstate.*
+
+# State lock
+.terraform.tfstate.lock.info
+
+# Terraform plans
+*.tfplan
+tfplan
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local variable files
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration
+.terraformrc
+terraform.rc
+
+# ==============================
+# Ansible
+# ==============================
+
+*.retry
+*.vault_pass
+.ansible/
+
+# Generated inventory
+inventory.ini
+
+# ==============================
+# AWS / Credentials / Secrets
+# ==============================
+
+.aws/
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.kubeconfig
+kubeconfig
+.kube/
+
+# ==============================
+# Logs and temporary files
+# ==============================
+
+*.log
+*.bak
+*.backup
+*.tmp
+*.swp
+*~
+
+# ==============================
+# IDE / OS
+# ==============================
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
