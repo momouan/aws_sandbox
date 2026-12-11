@@ -4,7 +4,7 @@
   module_defaults:
     ansible.builtin.apt:
       update_cache: true
-      cache_valid_time: 3600  
+      cache_valid_time: "{{ apt_cache_valid_time }}" 
   tasks:
 
     - name: Disable swap if enabled
@@ -98,18 +98,20 @@
 
     - name: Add Kubernetes APT keyring
       ansible.builtin.shell: |
+        set -euo pipefail
         install -m 0755 -d /etc/apt/keyrings
-        curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key \
+        curl -fsSL https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor_version }}/deb/Release.key \
           | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
         chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
       args:
+        executable: /bin/bash
         creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
     - name: Add Kubernetes APT repo
       ansible.builtin.copy:
         dest: /etc/apt/sources.list.d/kubernetes.list
         content: |
-          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /
+          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor_version }}/deb/ /
         owner: root
         group: root
         mode: '0644'
@@ -121,12 +123,12 @@
         cache_valid_time: 0
       when: kubernetes_repo.changed
 
-    - name: Install kubelet/kubeadm/kubectl 1.30
+    - name: Install Kubernetes packages
       ansible.builtin.apt:
         name:
-          - kubelet=1.30.*-1.1
-          - kubeadm=1.30.*-1.1
-          - kubectl=1.30.*-1.1
+          - "kubelet={{ kubernetes_package_version }}"
+          - "kubeadm={{ kubernetes_package_version }}"
+          - "kubectl={{ kubernetes_package_version }}"
         state: present
 
     - name: Hold Kubernetes packages

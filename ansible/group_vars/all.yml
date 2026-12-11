@@ -1,0 +1,11 @@
+---
+# ---------- Kubernetes ----------
+kubernetes_version: "1.30.14"
+kubernetes_minor_version: "{{ kubernetes_version.split('.')[:2] | join('.') }}"
+kubernetes_package_version: "{{ kubernetes_version }}-1.1"
+
+# ---------- APT ----------
+apt_cache_valid_time: 3600
+
+# ---------- Helm ----------
+helm_version: "v3.15.3"
