@@ -1,8 +1,3 @@
-variable "aws_profile" {
-  type    = string
-  default = "sandbox-sso"
-}
-
 variable "region" {
   type    = string
   default = "eu-west-3"

@@ -29,6 +29,58 @@ This project provides a reproducible AWS environment for experimentation, testin
 
 ---
 
+## 🔐 AWS Authentication (SSO)
+
+This project relies on the standard AWS credential provider chain. No AWS credentials or profile names are hardcoded in the Terraform configuration.
+
+### 1. Install AWS CLI v2
+
+Install AWS CLI v2 on your local environment (Linux or WSL) by following the official AWS documentation:
+
+- [Installing or updating the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+
+### 2. Configure AWS IAM Identity Center (SSO)
+
+Follow the official AWS documentation to configure your SSO session:
+
+- [Configuring the AWS CLI to use AWS IAM Identity Center](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html)
+
+```bash
+aws configure sso
+```
+
+Choose a profile name that suits your local environment.
+
+### 3. Set your AWS profile
+
+Export the AWS profile as an environment variable:
+
+```bash
+export AWS_PROFILE=<your-profile-name>
+```
+
+For persistent configuration on Bash (optional):
+
+```bash
+echo 'export AWS_PROFILE=<your-profile-name>' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 4. Authenticate and verify your session
+
+```bash
+aws sso login
+aws sts get-caller-identity
+```
+
+Make sure the returned AWS account matches your intended target account before provisioning or destroying infrastructure.
+
+Terraform will automatically use the configured AWS authentication.
+
+If your SSO session expires, run `aws sso login` again.
+
+---
+
 ## 🧩 Cluster Topology
 
 | Role            | Default Count | Notes                                         |
